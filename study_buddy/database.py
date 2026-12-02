@@ -41,12 +41,12 @@ class PostgresConnection:
         statement = sql.replace(" IS ?", " IS NOT DISTINCT FROM %s")
         statement = statement.replace("?", "%s")
         statement = re.sub(
-            r"INSERT\\s+OR\\s+IGNORE\\s+INTO",
+            r"INSERT\s+OR\s+IGNORE\s+INTO",
             "INSERT INTO",
             statement,
             flags=re.IGNORECASE,
         )
-        if re.search(r"INSERT\\s+INTO", statement, flags=re.IGNORECASE) and "OR IGNORE" in sql.upper():
+        if re.search(r"INSERT\s+INTO", statement, flags=re.IGNORECASE) and "OR IGNORE" in sql.upper():
             statement = statement.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
         return self._connection.execute(statement, parameters)
 
@@ -79,8 +79,6 @@ def connect_database(sqlite_path: str | Path):
         return connection
 
     import psycopg
-    from psycopg.rows import cursor as _unused  # noqa: F401
-
     connection = psycopg.connect(database_url, row_factory=_hybrid_row)
     return PostgresConnection(connection)
 
