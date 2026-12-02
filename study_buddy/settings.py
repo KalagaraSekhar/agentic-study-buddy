@@ -1,9 +1,9 @@
-
 import json
 import sqlite3
 from datetime import datetime, timezone
 
 from study_buddy.auth import DATABASE_PATH
+from study_buddy.database import connect_database, is_postgres
 
 
 DEFAULT_SETTINGS = {
@@ -20,26 +20,21 @@ DEFAULT_SETTINGS = {
 
 
 def get_settings_connection():
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(DATABASE_PATH)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
-    return connection
+    return connect_database(DATABASE_PATH)
 
 
 def initialize_settings_database():
+    user_id_type = "BIGINT" if is_postgres() else "INTEGER"
     with get_settings_connection() as connection:
-        connection.execute(
-            """
+        connection.execute(f"""
             CREATE TABLE IF NOT EXISTS user_settings (
-                user_id INTEGER PRIMARY KEY,
+                user_id {user_id_type} PRIMARY KEY,
                 settings_json TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users(id)
                     ON DELETE CASCADE
             )
-            """
-        )
+        """)
 
 
 def get_user_settings(user_id: int) -> dict:
@@ -54,10 +49,7 @@ def get_user_settings(user_id: int) -> dict:
         ).fetchone()
 
     if row is None:
-        return {
-            "settings": DEFAULT_SETTINGS.copy(),
-            "updated_at": None,
-        }
+        return {"settings": DEFAULT_SETTINGS.copy(), "updated_at": None}
 
     try:
         stored = json.loads(row["settings_json"])
@@ -65,11 +57,7 @@ def get_user_settings(user_id: int) -> dict:
         stored = {}
 
     settings = {**DEFAULT_SETTINGS, **stored}
-
-    return {
-        "settings": settings,
-        "updated_at": row["updated_at"],
-    }
+    return {"settings": settings, "updated_at": row["updated_at"]}
 
 
 def save_user_settings(user_id: int, settings: dict) -> dict:
@@ -89,10 +77,7 @@ def save_user_settings(user_id: int, settings: dict) -> dict:
             (user_id, settings_json, now),
         )
 
-    return {
-        "settings": settings,
-        "updated_at": now,
-    }
+    return {"settings": settings, "updated_at": now}
 
 
 def reset_user_settings(user_id: int) -> dict:

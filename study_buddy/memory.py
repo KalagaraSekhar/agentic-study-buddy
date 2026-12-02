@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 
 from langchain_core.tools import tool
 
+from study_buddy.database import connect_database, is_postgres, is_database_error
+
 
 # ==========================================
 # DATABASE CONFIGURATION
@@ -17,13 +19,7 @@ DATABASE_PATH = PROJECT_ROOT / "data" / "study_buddy_memory.db"
 def get_connection():
     """Create a connection to the persistent SQLite database."""
 
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    connection = sqlite3.connect(DATABASE_PATH)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
-
-    return connection
+    return connect_database(DATABASE_PATH)
 
 
 # ==========================================
@@ -40,6 +36,28 @@ def initialize_memory_database():
     Existing records are preserved.
     Historical records without an owner remain NULL.
     """
+
+    if is_postgres():
+        with get_connection() as connection:
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS student_memories (
+                    id BIGSERIAL PRIMARY KEY,
+                    category TEXT NOT NULL,
+                    information TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    user_id BIGINT REFERENCES users(id),
+                    UNIQUE(user_id, category, information)
+                )
+            """)
+            connection.execute("""
+                CREATE INDEX IF NOT EXISTS idx_student_memories_user_id
+                ON student_memories(user_id)
+            """)
+            connection.execute("""
+                CREATE INDEX IF NOT EXISTS idx_student_memories_user_category
+                ON student_memories(user_id, category)
+            """)
+        return "Student memory database initialized successfully."
 
     with get_connection() as connection:
 
@@ -198,6 +216,22 @@ def save_memory_for_user(
 
         with get_connection() as connection:
 
+            # SQLite UNIQUE constraints treat NULL values as distinct.
+            # The unassigned LangChain memory tool uses user_id=None, so
+            # explicitly check for an existing unassigned memory first.
+            if user_id is None:
+                existing = connection.execute("""
+                    SELECT 1
+                    FROM student_memories
+                    WHERE user_id IS NULL
+                      AND category = ?
+                      AND information = ?
+                    LIMIT 1
+                """, (category, information)).fetchone()
+
+                if existing:
+                    return "This memory already exists."
+
             cursor = connection.execute("""
                 INSERT OR IGNORE INTO student_memories
                 (user_id, category, information, created_at)
@@ -219,8 +253,10 @@ def save_memory_for_user(
     except ValueError as error:
         return str(error)
 
-    except sqlite3.Error:
-        return "Memory storage error."
+    except Exception as error:
+        if not is_database_error(error):
+            raise
+        return f"Memory storage error: {error}"
 
 
 # ==========================================
@@ -289,8 +325,10 @@ def search_memory_for_user(
 
         return "\n".join(results)
 
-    except sqlite3.Error:
-        return "Memory retrieval error."
+    except Exception as error:
+        if not is_database_error(error):
+            raise
+        return f"Memory retrieval error: {error}"
 
 
 # ==========================================
@@ -341,7 +379,9 @@ def get_user_memories(
 
         return "\n\n".join(results)
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         raise RuntimeError(
             "Could not retrieve personal memories."
         ) from error
@@ -370,7 +410,9 @@ def list_memories_for_user(user_id: int, limit: int = 100) -> list[dict]:
 
         return [dict(row) for row in rows]
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         raise RuntimeError("Could not list personal memories.") from error
 
 
@@ -395,7 +437,9 @@ def delete_memory_for_user(user_id: int, memory_id: int) -> bool:
 
             return cursor.rowcount > 0
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         raise RuntimeError("Could not delete personal memory.") from error
 
 

@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError, VerificationError
 
+from study_buddy.database import connect_database, is_postgres, is_integrity_error
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATABASE_PATH = PROJECT_ROOT / "data" / "study_buddy_memory.db"
 
@@ -13,25 +15,31 @@ password_hasher = PasswordHasher()
 
 
 def get_auth_connection():
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    connection = sqlite3.connect(DATABASE_PATH)
-    connection.row_factory = sqlite3.Row
-
-    return connection
+    return connect_database(DATABASE_PATH)
 
 
 def initialize_auth_database():
     with get_auth_connection() as connection:
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL UNIQUE,
-                email TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            )
-        """)
+        if is_postgres():
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id BIGSERIAL PRIMARY KEY,
+                    username TEXT NOT NULL UNIQUE,
+                    email TEXT NOT NULL UNIQUE,
+                    password_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+            """)
+        else:
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT NOT NULL UNIQUE,
+                    email TEXT NOT NULL UNIQUE,
+                    password_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+            """)
 
     return "Authentication database initialized successfully."
 
@@ -62,7 +70,7 @@ def register_user(username: str, email: str, password: str):
                     username, email, password_hash, created_at
                 )
                 VALUES (?, ?, ?, ?)
-                """,
+                """ + (" RETURNING id" if is_postgres() else ""),
                 (
                     username,
                     email,
@@ -71,7 +79,7 @@ def register_user(username: str, email: str, password: str):
                 ),
             )
 
-            user_id = cursor.lastrowid
+            user_id = cursor.fetchone()["id"] if is_postgres() else cursor.lastrowid
 
         return {
             "id": user_id,
@@ -79,7 +87,9 @@ def register_user(username: str, email: str, password: str):
             "email": email,
         }
 
-    except sqlite3.IntegrityError as error:
+    except Exception as error:
+        if not is_integrity_error(error):
+            raise
         raise ValueError(
             "Username or email is already registered."
         ) from error

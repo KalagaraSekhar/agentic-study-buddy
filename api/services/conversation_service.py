@@ -4,16 +4,11 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from study_buddy.auth import DATABASE_PATH
+from study_buddy.database import connect_database, is_postgres
 
 
 def get_connection():
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    connection = sqlite3.connect(DATABASE_PATH)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
-
-    return connection
+    return connect_database(DATABASE_PATH)
 
 
 def current_timestamp():
@@ -21,11 +16,12 @@ def current_timestamp():
 
 
 def initialize_conversation_database():
+    user_id_type = "BIGINT" if is_postgres() else "INTEGER"
     with get_connection() as connection:
-        connection.execute("""
+        connection.execute(f"""
             CREATE TABLE IF NOT EXISTS conversations (
                 id TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL,
+                user_id {user_id_type} NOT NULL,
                 title TEXT NOT NULL DEFAULT 'New chat',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
@@ -89,7 +85,7 @@ def list_conversations(user_id):
                     SELECT content
                     FROM conversation_messages m
                     WHERE m.conversation_id = c.id
-                    ORDER BY m.created_at DESC, m.rowid DESC
+                    ORDER BY m.created_at DESC, m.id DESC
                     LIMIT 1
                 ) AS last_message
             FROM conversations c
@@ -121,7 +117,7 @@ def get_conversation(user_id, conversation_id):
             SELECT id, role, content, created_at
             FROM conversation_messages
             WHERE conversation_id = ?
-            ORDER BY created_at ASC, rowid ASC
+            ORDER BY created_at ASC, id ASC
             """,
             (conversation_id,),
         ).fetchall()

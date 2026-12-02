@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from uuid import uuid4
 from langchain_core.tools import tool
 
+from study_buddy.database import connect_database, is_postgres, is_database_error, is_integrity_error
+
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -14,11 +16,50 @@ DATABASE_PATH = PROJECT_ROOT / "data" / "study_buddy_memory.db"
 
 
 def get_connection():
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    connection = connect_database(DATABASE_PATH)
 
-    connection = sqlite3.connect(DATABASE_PATH)
+    if is_postgres():
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS quiz_sessions (
+                quiz_id TEXT PRIMARY KEY,
+                topic TEXT NOT NULL,
+                questions_json TEXT NOT NULL,
+                user_id BIGINT REFERENCES users(id),
+                created_at TEXT NOT NULL
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS quiz_results (
+                id BIGSERIAL PRIMARY KEY,
+                quiz_id TEXT NOT NULL UNIQUE REFERENCES quiz_sessions(quiz_id),
+                topic TEXT NOT NULL,
+                total_questions INTEGER NOT NULL,
+                correct_answers INTEGER NOT NULL,
+                score_percent DOUBLE PRECISION NOT NULL,
+                submitted_answers TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                user_id BIGINT REFERENCES users(id)
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS question_performance (
+                id BIGSERIAL PRIMARY KEY,
+                quiz_id TEXT NOT NULL REFERENCES quiz_sessions(quiz_id),
+                topic TEXT NOT NULL,
+                question_topic TEXT NOT NULL,
+                difficulty TEXT NOT NULL,
+                question_number INTEGER NOT NULL,
+                user_answer TEXT,
+                correct_answer TEXT NOT NULL,
+                is_correct INTEGER NOT NULL,
+                user_id BIGINT REFERENCES users(id),
+                created_at TEXT NOT NULL,
+                UNIQUE (quiz_id, question_number)
+            )
+        """)
+        return connection
+
     connection.execute("PRAGMA foreign_keys = ON")
-
     connection.execute("""
         CREATE TABLE IF NOT EXISTS quiz_sessions (
             quiz_id TEXT PRIMARY KEY,
@@ -28,7 +69,6 @@ def get_connection():
             created_at TEXT NOT NULL
         )
     """)
-
     connection.execute("""
         CREATE TABLE IF NOT EXISTS quiz_results (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,11 +80,9 @@ def get_connection():
             submitted_answers TEXT NOT NULL,
             created_at TEXT NOT NULL,
             user_id INTEGER REFERENCES users(id),
-            FOREIGN KEY (quiz_id)
-                REFERENCES quiz_sessions(quiz_id)
+            FOREIGN KEY (quiz_id) REFERENCES quiz_sessions(quiz_id)
         )
     """)
-
     connection.execute("""
         CREATE TABLE IF NOT EXISTS question_performance (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -58,17 +96,12 @@ def get_connection():
             is_correct INTEGER NOT NULL,
             user_id INTEGER REFERENCES users(id),
             created_at TEXT NOT NULL,
-
-            FOREIGN KEY (quiz_id)
-                REFERENCES quiz_sessions(quiz_id),
-
+            FOREIGN KEY (quiz_id) REFERENCES quiz_sessions(quiz_id),
             UNIQUE (quiz_id, question_number)
         )
     """)
-
     connection.commit()
     return connection
-
 
 
 
@@ -96,7 +129,9 @@ def save_quiz_session(topic, questions, user_id=None):
 
         return quiz_id
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         raise RuntimeError(f"Could not save quiz session: {error}") from error
 
 
@@ -223,16 +258,16 @@ def save_quiz_result(
     except ValueError:
         raise
 
-    except sqlite3.IntegrityError as error:
+    except Exception as error:
+        if not is_integrity_error(error):
+            if not is_database_error(error):
+                raise
+            raise RuntimeError(f"Could not save quiz performance: {error}") from error
         raise RuntimeError(
             "Quiz result or question performance already exists, "
             "or the quiz session is invalid."
         ) from error
 
-    except sqlite3.Error as error:
-        raise RuntimeError(
-            f"Could not save quiz performance: {error}"
-        ) from error
 
 
 def get_performance_history(topic=None, user_id=None):
@@ -274,7 +309,7 @@ def initialize_performance_database():
     with get_connection():
         pass
 
-    return str(DATABASE_PATH)
+    return "Performance database initialized successfully."
 
 
 
