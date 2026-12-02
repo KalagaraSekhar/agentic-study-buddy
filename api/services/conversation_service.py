@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from study_buddy.auth import DATABASE_PATH
-from study_buddy.database import connect_database
+from study_buddy.database import connect_database, is_postgres
 
 
 def get_connection():
@@ -16,11 +16,12 @@ def current_timestamp():
 
 
 def initialize_conversation_database():
+    user_id_type = "BIGINT" if is_postgres() else "INTEGER"
     with get_connection() as connection:
-        connection.execute("""
+        connection.execute(f"""
             CREATE TABLE IF NOT EXISTS conversations (
                 id TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL,
+                user_id {user_id_type} NOT NULL,
                 title TEXT NOT NULL DEFAULT 'New chat',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
