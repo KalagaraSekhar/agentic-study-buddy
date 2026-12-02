@@ -91,3 +91,13 @@ def is_integrity_error(error: Exception) -> bool:
         return isinstance(error, psycopg.IntegrityError)
     except ImportError:
         return False
+
+
+def is_database_error(error: Exception) -> bool:
+    if isinstance(error, sqlite3.Error):
+        return True
+    try:
+        import psycopg
+        return isinstance(error, psycopg.Error)
+    except ImportError:
+        return False
