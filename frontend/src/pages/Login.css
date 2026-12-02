@@ -1,0 +1,677 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --zenith-bg: #050a07;
+  --zenith-panel: #09120d;
+  --zenith-green: #67e9a5;
+  --zenith-bright: #9affc5;
+  --zenith-text: #effff5;
+  --zenith-muted: #8b9f91;
+  --zenith-border: rgba(112, 227, 163, 0.13);
+}
+
+/* MAIN LAYOUT */
+
+.zenith-auth {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--zenith-bg);
+  color: var(--zenith-text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* LEFT VISUAL PANEL */
+
+.zenith-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 38px 48px 28px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse at 48% 48%,
+      rgba(14, 93, 54, 0.2),
+      transparent 52%
+    ),
+    linear-gradient(145deg, #07130c, #050b07 70%);
+  border-right: 1px solid var(--zenith-border);
+}
+
+.zenith-visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.2;
+  background-image:
+    linear-gradient(rgba(117, 239, 171, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(117, 239, 171, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 20%,
+    black 80%,
+    transparent
+  );
+}
+
+.zenith-ambient {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(100px);
+}
+
+.zenith-ambient-one {
+  width: 380px;
+  height: 380px;
+  top: 22%;
+  left: 18%;
+  background: rgba(14, 148, 83, 0.1);
+}
+
+.zenith-ambient-two {
+  width: 320px;
+  height: 320px;
+  right: -15%;
+  bottom: 5%;
+  background: rgba(17, 95, 62, 0.13);
+}
+
+/* BRAND */
+
+.zenith-visual-brand {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.zenith-logo {
+  position: relative;
+  display: grid;
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--zenith-green);
+  border: 1px solid rgba(105, 237, 163, 0.32);
+  border-radius: 15px;
+  background: rgba(39, 131, 81, 0.11);
+  box-shadow:
+    0 0 30px rgba(58, 227, 139, 0.08),
+    inset 0 0 18px rgba(58, 227, 139, 0.06);
+}
+
+.zenith-logo-orbit {
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(105, 237, 163, 0.1);
+  border-radius: 19px;
+}
+
+.zenith-visual-brand > div:last-child,
+.zenith-mobile-brand > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zenith-brand-overline {
+  color: #91b6a0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.zenith-visual-brand strong,
+.zenith-mobile-brand strong {
+  color: #f2fff7;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* FULL 3D SCENE */
+
+.zenith-scene {
+  position: absolute;
+  inset: 7% 0 14%;
+  z-index: 1;
+  cursor: grab;
+}
+
+.zenith-scene:active {
+  cursor: grabbing;
+}
+
+.zenith-scene canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* LEFT COPY */
+
+.zenith-visual-copy {
+  position: relative;
+  z-index: 2;
+  width: min(540px, 100%);
+  margin-top: auto;
+  padding-bottom: 20px;
+  pointer-events: none;
+}
+
+.zenith-live-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 21px;
+  color: #83eeb1;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+}
+
+.zenith-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6df5a9;
+  box-shadow: 0 0 12px #46ee91;
+  animation: zenith-pulse 2s infinite;
+}
+
+@keyframes zenith-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 12px #46ee91;
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 22px #46ee91;
+  }
+}
+
+.zenith-visual-copy h2 {
+  margin: 0;
+  color: #f1fff6;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(38px, 4.1vw, 62px);
+  line-height: 1.08;
+  letter-spacing: -2.8px;
+  font-weight: 600;
+}
+
+.zenith-visual-copy h2 span {
+  color: #72e9a9;
+  text-shadow: 0 0 35px rgba(83, 234, 153, 0.15);
+}
+
+.zenith-visual-copy p {
+  max-width: 440px;
+  margin: 19px 0 24px;
+  color: #9aac9f;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.zenith-feature-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.zenith-feature-list > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  color: #a8d8b9;
+  border: 1px solid rgba(112, 227, 163, 0.13);
+  border-radius: 30px;
+  background: rgba(7, 25, 15, 0.68);
+  font-size: 11px;
+  backdrop-filter: blur(12px);
+}
+
+.zenith-feature-list svg {
+  color: #72e9a9;
+}
+
+/* LEFT FOOTER */
+
+.zenith-visual-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 18px;
+  border-top: 1px solid rgba(112, 227, 163, 0.12);
+  color: #668574;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+/* RIGHT AUTH PANEL */
+
+.zenith-auth-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 55px clamp(35px, 6vw, 100px);
+  background:
+    radial-gradient(
+      ellipse at 90% 10%,
+      rgba(30, 111, 68, 0.1),
+      transparent 45%
+    ),
+    #080e0a;
+}
+
+.zenith-auth-panel::before {
+  content: '';
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  right: -220px;
+  bottom: -180px;
+  border-radius: 50%;
+  background: rgba(47, 192, 117, 0.06);
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.zenith-auth-content {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+/* MOBILE BRAND */
+
+.zenith-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 50px;
+}
+
+/* AUTH HEADING */
+
+.zenith-auth-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 24px;
+  color: #75e8a8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.zenith-heading h1 {
+  margin: 0;
+  color: #f2fff6;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(34px, 3.1vw, 44px);
+  font-weight: 600;
+  letter-spacing: -1.8px;
+  line-height: 1.15;
+}
+
+.zenith-heading p {
+  margin: 13px 0 37px;
+  color: #8e9f93;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* FORM */
+
+.zenith-form {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.zenith-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zenith-field > span {
+  color: #d9e9de;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.zenith-input {
+  display: flex;
+  align-items: center;
+  height: 57px;
+  gap: 13px;
+  padding: 0 17px;
+  border: 1px solid rgba(143, 184, 155, 0.17);
+  border-radius: 12px;
+  background: rgba(5, 15, 9, 0.75);
+  color: #81998a;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+
+.zenith-input:focus-within {
+  border-color: rgba(104, 236, 160, 0.65);
+  background: rgba(12, 34, 20, 0.8);
+  box-shadow: 0 0 0 4px rgba(67, 214, 133, 0.07);
+}
+
+.zenith-input > svg {
+  flex-shrink: 0;
+  color: #789786;
+}
+
+.zenith-input input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f0fff5;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+}
+
+.zenith-input input::placeholder {
+  color: #687b6e;
+}
+
+.zenith-input input:-webkit-autofill,
+.zenith-input input:-webkit-autofill:hover,
+.zenith-input input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #effff5;
+  box-shadow: 0 0 0 1000px #09160e inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.zenith-password-toggle {
+  display: grid;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #789786;
+  cursor: pointer;
+}
+
+.zenith-password-toggle:hover {
+  color: #8bffc0;
+}
+
+/* ERROR */
+
+.zenith-error {
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 100, 100, 0.22);
+  border-radius: 10px;
+  background: rgba(120, 20, 20, 0.12);
+  color: #ff9999;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* SUBMIT */
+
+.zenith-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 57px;
+  gap: 12px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(105deg, #55d990, #8bf1b5);
+  color: #052313;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 9px 32px rgba(56, 211, 125, 0.13);
+  transition: transform 0.25s, box-shadow 0.25s, filter 0.25s;
+}
+
+.zenith-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 13px 38px rgba(56, 211, 125, 0.24);
+}
+
+.zenith-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.zenith-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* REGISTER SWITCH */
+
+.zenith-auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: 29px;
+  color: #84988a;
+  font-size: 12px;
+}
+
+.zenith-auth-switch button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77e9aa;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zenith-auth-switch button:hover {
+  color: #b0ffd0;
+}
+
+/* SECURITY */
+
+.zenith-security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 35px;
+  color: #708578;
+  font-size: 11px;
+}
+
+.zenith-security svg {
+  flex-shrink: 0;
+  color: #62d99a;
+}
+
+/* FOOTER */
+
+.zenith-auth-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 55px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(112, 227, 163, 0.1);
+  color: #566d5d;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+  .zenith-auth {
+    grid-template-columns: 1fr 0.9fr;
+  }
+
+  .zenith-visual {
+    padding: 30px;
+  }
+
+  .zenith-auth-panel {
+    padding: 40px 30px;
+  }
+
+  .zenith-visual-copy h2 {
+    font-size: 42px;
+  }
+
+  .zenith-feature-list {
+    gap: 7px;
+  }
+}
+
+@media (max-width: 760px) {
+  .zenith-auth {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .zenith-visual {
+    min-height: 440px;
+    min-height: 52svh;
+    padding: 23px 24px 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--zenith-border);
+  }
+
+  .zenith-scene {
+    inset: 5% 0 12%;
+  }
+
+  .zenith-visual-copy {
+    width: 100%;
+    padding-bottom: 10px;
+  }
+
+  .zenith-visual-copy h2 {
+    font-size: clamp(34px, 8vw, 46px);
+    letter-spacing: -1.8px;
+  }
+
+  .zenith-visual-copy p {
+    max-width: 400px;
+    margin: 12px 0 15px;
+    font-size: 12px;
+  }
+
+  .zenith-feature-list > div {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .zenith-visual-footer {
+    display: none;
+  }
+
+  .zenith-auth-panel {
+    min-height: auto;
+    padding: 55px 25px 40px;
+  }
+
+  .zenith-auth-content {
+    max-width: 480px;
+  }
+
+  .zenith-mobile-brand {
+    display: flex;
+    margin-bottom: 38px;
+  }
+
+  .zenith-heading h1 {
+    font-size: 36px;
+  }
+
+  .zenith-auth-footer {
+    margin-top: 40px;
+  }
+}
+
+@media (max-width: 420px) {
+  .zenith-visual {
+    min-height: 410px;
+    min-height: 48svh;
+    padding: 20px;
+  }
+
+  .zenith-visual-brand .zenith-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .zenith-visual-copy h2 {
+    font-size: 35px;
+  }
+
+  .zenith-feature-list {
+    gap: 6px;
+  }
+
+  .zenith-feature-list > div {
+    gap: 5px;
+    padding: 7px 8px;
+    font-size: 9px;
+  }
+
+  .zenith-auth-panel {
+    padding: 42px 21px 35px;
+  }
+
+  .zenith-auth-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zenith-live-dot {
+    animation: none;
+  }
+
+  .zenith-submit,
+  .zenith-input {
+    transition: none;
+  }
+}
