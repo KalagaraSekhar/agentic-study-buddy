@@ -219,8 +219,8 @@ def save_memory_for_user(
     except ValueError as error:
         return str(error)
 
-    except sqlite3.Error:
-        return "Memory storage error."
+    except sqlite3.Error as error:
+        return f"Memory storage error: {error}"
 
 
 # ==========================================
@@ -289,8 +289,8 @@ def search_memory_for_user(
 
         return "\n".join(results)
 
-    except sqlite3.Error:
-        return "Memory retrieval error."
+    except sqlite3.Error as error:
+        return f"Memory retrieval error: {error}"
 
 
 # ==========================================
