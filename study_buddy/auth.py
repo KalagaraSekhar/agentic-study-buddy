@@ -71,7 +71,7 @@ def register_user(username: str, email: str, password: str):
                 ),
             )
 
-            user_id = cursor.lastrowid
+            user_id = cursor.fetchone()["id"] if is_postgres() else cursor.lastrowid
 
         return {
             "id": user_id,
