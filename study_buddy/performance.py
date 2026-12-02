@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 from langchain_core.tools import tool
 
-from study_buddy.database import connect_database, is_postgres
+from study_buddy.database import connect_database, is_postgres, is_database_error, is_integrity_error
 
 
 
@@ -129,7 +129,9 @@ def save_quiz_session(topic, questions, user_id=None):
 
         return quiz_id
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         raise RuntimeError(f"Could not save quiz session: {error}") from error
 
 
@@ -256,16 +258,16 @@ def save_quiz_result(
     except ValueError:
         raise
 
-    except sqlite3.IntegrityError as error:
+    except Exception as error:
+        if not is_integrity_error(error):
+            if not is_database_error(error):
+                raise
+            raise RuntimeError(f"Could not save quiz performance: {error}") from error
         raise RuntimeError(
             "Quiz result or question performance already exists, "
             "or the quiz session is invalid."
         ) from error
 
-    except sqlite3.Error as error:
-        raise RuntimeError(
-            f"Could not save quiz performance: {error}"
-        ) from error
 
 
 def get_performance_history(topic=None, user_id=None):
