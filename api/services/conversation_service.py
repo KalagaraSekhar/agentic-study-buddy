@@ -4,16 +4,11 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from study_buddy.auth import DATABASE_PATH
+from study_buddy.database import connect_database
 
 
 def get_connection():
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    connection = sqlite3.connect(DATABASE_PATH)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
-
-    return connection
+    return connect_database(DATABASE_PATH)
 
 
 def current_timestamp():
@@ -89,7 +84,7 @@ def list_conversations(user_id):
                     SELECT content
                     FROM conversation_messages m
                     WHERE m.conversation_id = c.id
-                    ORDER BY m.created_at DESC, m.rowid DESC
+                    ORDER BY m.created_at DESC, m.id DESC
                     LIMIT 1
                 ) AS last_message
             FROM conversations c
@@ -121,7 +116,7 @@ def get_conversation(user_id, conversation_id):
             SELECT id, role, content, created_at
             FROM conversation_messages
             WHERE conversation_id = ?
-            ORDER BY created_at ASC, rowid ASC
+            ORDER BY created_at ASC, id ASC
             """,
             (conversation_id,),
         ).fetchall()
