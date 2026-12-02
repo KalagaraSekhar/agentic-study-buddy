@@ -198,6 +198,22 @@ def save_memory_for_user(
 
         with get_connection() as connection:
 
+            # SQLite UNIQUE constraints treat NULL values as distinct.
+            # The unassigned LangChain memory tool uses user_id=None, so
+            # explicitly check for an existing unassigned memory first.
+            if user_id is None:
+                existing = connection.execute("""
+                    SELECT 1
+                    FROM student_memories
+                    WHERE user_id IS NULL
+                      AND category = ?
+                      AND information = ?
+                    LIMIT 1
+                """, (category, information)).fetchone()
+
+                if existing:
+                    return "This memory already exists."
+
             cursor = connection.execute("""
                 INSERT OR IGNORE INTO student_memories
                 (user_id, category, information, created_at)
