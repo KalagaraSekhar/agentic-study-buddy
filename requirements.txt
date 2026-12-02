@@ -1,0 +1,17 @@
+# Backend API
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+PyJWT
+argon2-cffi
+requests
+
+# NVIDIA NeMo Fabric and Deep Agents integration
+nemo-fabric==0.7.0
+nemo-fabric-adapters-deepagents==0.7.0
+deepagents
+langchain-core
+
+# Tests
+pytest
