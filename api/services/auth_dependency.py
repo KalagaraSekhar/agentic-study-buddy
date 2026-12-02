@@ -1,10 +1,8 @@
-
-import sqlite3
-
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from study_buddy.auth import DATABASE_PATH
+from study_buddy.database import connect_database
 from api.services.token_service import verify_access_token
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -21,7 +19,6 @@ def get_current_user(
         )
 
     user_id = verify_access_token(credentials.credentials)
-
     if user_id is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -30,9 +27,7 @@ def get_current_user(
         )
 
     try:
-        with sqlite3.connect(DATABASE_PATH) as connection:
-            connection.row_factory = sqlite3.Row
-
+        with connect_database(DATABASE_PATH) as connection:
             user = connection.execute(
                 """
                 SELECT id, username, email
@@ -41,8 +36,7 @@ def get_current_user(
                 """,
                 (user_id,),
             ).fetchone()
-
-    except sqlite3.Error as error:
+    except Exception as error:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Could not verify user account.",
