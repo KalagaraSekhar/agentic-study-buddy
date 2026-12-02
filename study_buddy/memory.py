@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from langchain_core.tools import tool
 
-from study_buddy.database import connect_database, is_postgres
+from study_buddy.database import connect_database, is_postgres, is_database_error
 
 
 # ==========================================
@@ -253,7 +253,9 @@ def save_memory_for_user(
     except ValueError as error:
         return str(error)
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         return f"Memory storage error: {error}"
 
 
@@ -323,7 +325,9 @@ def search_memory_for_user(
 
         return "\n".join(results)
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         return f"Memory retrieval error: {error}"
 
 
@@ -375,7 +379,9 @@ def get_user_memories(
 
         return "\n\n".join(results)
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         raise RuntimeError(
             "Could not retrieve personal memories."
         ) from error
@@ -404,7 +410,9 @@ def list_memories_for_user(user_id: int, limit: int = 100) -> list[dict]:
 
         return [dict(row) for row in rows]
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         raise RuntimeError("Could not list personal memories.") from error
 
 
@@ -429,7 +437,9 @@ def delete_memory_for_user(user_id: int, memory_id: int) -> bool:
 
             return cursor.rowcount > 0
 
-    except sqlite3.Error as error:
+    except Exception as error:
+        if not is_database_error(error):
+            raise
         raise RuntimeError("Could not delete personal memory.") from error
 
 
