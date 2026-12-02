@@ -17,9 +17,16 @@ async def lifespan(app: FastAPI):
         initialize_conversation_database,
     )
 
-    initialize_conversation_database()
+    # Create parent tables before child tables that reference users(id).
+    from study_buddy.auth import initialize_auth_database
+    from study_buddy.memory import initialize_memory_database
+    from study_buddy.performance import initialize_performance_database
     from study_buddy.settings import initialize_settings_database
 
+    initialize_auth_database()
+    initialize_memory_database()
+    initialize_performance_database()
+    initialize_conversation_database()
     initialize_settings_database()
 
     app.state.agent_service = AgentService()
