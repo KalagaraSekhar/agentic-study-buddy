@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 
 from langchain_core.tools import tool
 
+from study_buddy.database import connect_database, is_postgres
+
 
 # ==========================================
 # DATABASE CONFIGURATION
@@ -17,13 +19,7 @@ DATABASE_PATH = PROJECT_ROOT / "data" / "study_buddy_memory.db"
 def get_connection():
     """Create a connection to the persistent SQLite database."""
 
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    connection = sqlite3.connect(DATABASE_PATH)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
-
-    return connection
+    return connect_database(DATABASE_PATH)
 
 
 # ==========================================
@@ -40,6 +36,28 @@ def initialize_memory_database():
     Existing records are preserved.
     Historical records without an owner remain NULL.
     """
+
+    if is_postgres():
+        with get_connection() as connection:
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS student_memories (
+                    id BIGSERIAL PRIMARY KEY,
+                    category TEXT NOT NULL,
+                    information TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    user_id BIGINT REFERENCES users(id),
+                    UNIQUE(user_id, category, information)
+                )
+            """)
+            connection.execute("""
+                CREATE INDEX IF NOT EXISTS idx_student_memories_user_id
+                ON student_memories(user_id)
+            """)
+            connection.execute("""
+                CREATE INDEX IF NOT EXISTS idx_student_memories_user_category
+                ON student_memories(user_id, category)
+            """)
+        return "Student memory database initialized successfully."
 
     with get_connection() as connection:
 
