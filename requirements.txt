@@ -6,6 +6,7 @@ python-dotenv
 PyJWT
 argon2-cffi
 requests
+psycopg[binary]>=3.2,<4
 
 # NVIDIA NeMo Fabric and Deep Agents integration
 nemo-fabric==0.7.0
