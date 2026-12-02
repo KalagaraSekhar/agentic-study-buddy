@@ -1,5 +1,4 @@
 
-import json
 from datetime import datetime, timedelta
 
 from langchain_core.tools import tool
@@ -172,16 +171,10 @@ def study_planner(
     """
 
     if not 1 <= days <= 30:
-        return json.dumps({
-            "status": "error",
-            "message": "Please choose between 1 and 30 days.",
-        })
+        return "Please choose between 1 and 30 days."
 
     if not 1 <= hours_per_day <= 12:
-        return json.dumps({
-            "status": "error",
-            "message": "Daily study hours must be between 1 and 12.",
-        })
+        return "Daily study hours must be between 1 and 12."
 
     topic_list = list(dict.fromkeys(
         topic.strip()
@@ -190,10 +183,7 @@ def study_planner(
     ))
 
     if not topic_list:
-        return json.dumps({
-            "status": "error",
-            "message": "Please provide at least one study topic.",
-        })
+        return "Please provide at least one study topic."
 
     total_minutes = round(days * hours_per_day * 60)
 
@@ -273,4 +263,41 @@ def study_planner(
         ],
     }
 
-    return json.dumps(plan, ensure_ascii=False)
+    priority = {"dsa": 0, "java": 1, "sql": 2}
+    display_topics = sorted(
+        topic_list,
+        key=lambda item: (priority.get(item.casefold(), 3), topic_list.index(item)),
+    )
+    lines = [
+        f"PERSONALIZED {days}-DAY PLACEMENT STUDY PLAN",
+        "=" * 48,
+        f"Topics covered: {', '.join(display_topics)}",
+        f"Total study time: {round(days * hours_per_day, 1)} hours",
+        f"Daily study time: {hours_per_day:g} hours",
+        "",
+    ]
+
+    for day in roadmap:
+        lines.extend([
+            f"DAY {day['day']}",
+            f"Phase: {day['phase']} — {day['phase_description']}",
+            f"Primary focus: {day['primary_topic']}",
+            f"Secondary focus: {day['secondary_topic']}",
+            "Sessions:",
+        ])
+        for session in day["sessions"]:
+            lines.append(
+                f"- {session['start_time']}-{session['end_time']}: "
+                f"{session['topic']} — {session['activity']} "
+                f"({session['duration_minutes']} minutes)"
+            )
+        lines.append("Daily measurable targets:")
+        lines.extend(f"- {target}" for target in day["learning_outcomes"])
+        lines.extend(f"- {target}" for target in day["practice_targets"])
+        lines.append("- Complete at least 2 practice exercises.")
+        lines.append("- Coding practice and revision")
+        lines.append("")
+
+    lines.append("FINAL WEEKLY TARGETS:")
+    lines.extend(f"- {target}" for target in plan["weekly_targets"])
+    return "\n".join(lines)
