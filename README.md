@@ -14,7 +14,7 @@ The goal is to go beyond a conventional chatbot and create an intelligent learni
 https://agentic-study-buddy-frontend.vercel.app
 
 **Watch the project presentation:**  
-[▶ Watch the Agentic Study Buddy Showcase Video](YOUR_VIDEO_URL)
+[▶ Watch the Agentic Study Buddy Showcase Video](https://youtu.be/pLS95HluMqo)
 
 **Source Code:**  
 https://github.com/KalagaraSekhar/agentic-study-buddy
