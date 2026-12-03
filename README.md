@@ -1,86 +1,226 @@
-# NVIDIA Agentic Study Buddy
+# Agentic Study Buddy
 
-An AI-powered personalized learning platform built with **NVIDIA Nemotron**, **NVIDIA NeMo Fabric**, **FastAPI**, and **React**.
+### An AI-powered personalized learning companion built with NVIDIA Nemotron and NVIDIA NeMo Fabric.
 
-The project combines an agentic study assistant with learning workflows and a web interface.
+Agentic Study Buddy is a web-based AI learning platform designed to make learning more personalized and interactive. It combines an AI study assistant, persistent memory, study-planning workflows, quizzes and learning analytics in one application.
 
-## Highlights
+The goal is to go beyond a conventional chatbot and create an intelligent learning companion that can support users throughout their learning journey.
 
-- Agent orchestration using NVIDIA NeMo Fabric and the Deep Agents adapter.
-- NVIDIA Nemotron model integration through the NVIDIA API.
-- FastAPI backend with versioned REST endpoints.
-- React + Vite frontend with a 3D login experience.
-- Study-planning, quiz, conversation, memory, settings, and performance API modules.
-- SQLite-backed application data and automated Python tests.
+---
 
-> This repository reflects the source included in this upload. Deployment, production hardening, and third-party service availability must be configured and validated separately.
+## Project Showcase
 
-## Architecture
+**Explore the live application:**  
+https://agentic-study-buddy-frontend.vercel.app
+
+**Watch the project presentation:**  
+[▶ Watch the Agentic Study Buddy Showcase Video](YOUR_VIDEO_URL)
+
+**Source Code:**  
+https://github.com/KalagaraSekhar/agentic-study-buddy
+
+---
+
+## Key Features
+
+### 1. AI Chat — Intelligent Study Assistant
+
+An AI-powered conversational assistant that helps users explore concepts, ask questions and receive learning support.
+
+![AI Chat](docs/assets/ai-chat.png)
+
+### 2. Persistent Memory — Context-Aware Learning
+
+A persistent memory subsystem designed to retain relevant user context, preferences, study history and past conversations, allowing the assistant to use previously stored information.
+
+![Persistent Memory](docs/assets/persistent-memory.webp)
+
+### 3. Intelligent Quizzes — Practice and Improve
+
+A quiz experience supporting topic-based practice, difficulty selection, question generation and evaluation to help learners test their understanding.
+
+![Quizzes](docs/assets/quizzes.webp)
+
+### 4. Learning Analytics — Track Your Progress
+
+A performance dashboard that helps learners review their learning activity and understand their progress through visual insights.
+
+![Learning Analytics](docs/assets/learning-analytics.webp)
+
+---
+
+## System Architecture
+
+The application follows a frontend-to-backend architecture with an agent orchestration layer connected to the NVIDIA Nemotron API.
+
+![Agentic Study Buddy System Architecture](docs/assets/system-architecture.webp)
+
+### High-Level Request Flow
 
 ```text
-React + Vite frontend
-        |
-        | HTTP / JSON
-        v
-FastAPI backend (/api/v1)
-        |
-        v
-Agent service / NVIDIA NeMo Fabric
-        |
-        v
-NVIDIA Nemotron API
+                  USER
+                    |
+                    v
+          React + Vite Frontend
+                    |
+              HTTP / JSON
+                    |
+                    v
+             FastAPI Backend
+                 /api/v1
+                    |
+                    v
+              Agent Service
+                    |
+                    v
+             NVIDIA NeMo Fabric
+                    |
+                    v
+            NVIDIA Nemotron API
+             Model Inference
+
+        Application Persistence
+                    |
+                    v
+                 SQLite
+
+Deployment:
+    Frontend  → Vercel
+    Backend   → Railway
+```
 
 SQLite is used by the current application modules for persistence.
-```
 
-## Tech stack
+---
 
-**Frontend:** React, Vite, React Router, Axios, Tailwind CSS, Three.js, React Three Fiber, Drei, Framer Motion, Recharts.
+## Technology Stack
 
-**Backend:** Python, FastAPI, Pydantic, SQLite, NVIDIA NeMo Fabric, LangChain Core.
+| Layer | Technologies |
+|---|---|
+| AI Model | NVIDIA Nemotron |
+| Agent Framework | NVIDIA NeMo Fabric |
+| Agent Integration | Deep Agents Adapter |
+| Backend | Python, FastAPI, Pydantic |
+| Frontend | React.js, Vite, React Router |
+| Styling | Tailwind CSS |
+| AI Integration | LangChain Core |
+| Database | SQLite |
+| 3D Experience | Three.js, React Three Fiber, Drei |
+| Animations | Framer Motion |
+| Analytics Visualization | Recharts |
+| HTTP Client | Axios |
+| Deployment | Vercel, Railway |
+| Version Control | Git, GitHub |
 
-## Repository layout
+---
+
+## Repository Structure
 
 ```text
-api/                 FastAPI application, routes, schemas, and services
-study_buddy/         Agent tools and learning-domain modules
-agent/               Agent package
-tests/                Python automated tests
-frontend/            React + Vite application
-first_agent.py       NeMo Fabric agent configuration and entry point
+agentic-study-buddy/
+│
+├── api/
+│   ├── FastAPI application
+│   ├── routes
+│   ├── schemas
+│   └── services
+│
+├── agent/
+│   └── Agent-related modules
+│
+├── study_buddy/
+│   └── Learning and agent modules
+│
+├── frontend/
+│   ├── React application
+│   ├── components
+│   ├── pages
+│   └── services
+│
+├── tests/
+│   └── Automated Python tests
+│
+├── docs/
+│   └── assets/
+│       ├── ai-chat.png
+│       ├── persistent-memory.webp
+│       ├── quizzes.webp
+│       ├── learning-analytics.webp
+│       └── system-architecture.webp
+│
+├── first_agent.py
+├── requirements.txt
+└── README.md
 ```
 
-## Prerequisites
+---
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have:
 
 - Python 3.12 recommended
-- Node.js and npm compatible with the Vite version in `frontend/package.json`
-- NVIDIA API key with access to the configured Nemotron model
+- Node.js and npm
+- An NVIDIA API key with access to the configured Nemotron model
 
-## Configuration
+### 1. Clone the Repository
 
-Create a `.env` file in the project root (never commit it):
+```bash
+git clone https://github.com/KalagaraSekhar/agentic-study-buddy.git
+
+cd agentic-study-buddy
+```
+
+### 2. Configure Environment Variables
+
+Create a `.env` file in the project root.
 
 ```env
 NVIDIA_API_KEY=your_nvidia_api_key
-JWT_SECRET_KEY=replace_with_a_long_random_secret
+JWT_SECRET_KEY=your_long_random_secret
 ```
 
-The backend reads the NVIDIA key from the environment. Keep real credentials out of source control, screenshots, logs, and issue reports.
+**Security:** Never commit your `.env` file or expose API keys, JWT secrets or other credentials in public repositories.
 
-## Run locally
+### 3. Set Up the Backend
 
-### Backend
+Create and activate a virtual environment.
+
+**Windows PowerShell:**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**Linux / WSL:**
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows PowerShell: .venv\\Scripts\\Activate.ps1
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Start the FastAPI backend:
+
+```bash
 uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-API documentation: http://127.0.0.1:8000/docs
+Backend API documentation:
 
-### Frontend
+http://127.0.0.1:8000/docs
+
+### 4. Set Up the Frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
@@ -88,22 +228,99 @@ npm ci
 npm run dev
 ```
 
-The Vite development server normally runs at http://localhost:5173. Configure the frontend API base URL using its supported Vite environment variable if your local setup differs.
+The Vite development server normally starts at:
 
-## Tests
+http://localhost:5173
 
-With the backend dependencies installed:
+Configure the frontend API base URL using the environment variable supported by the frontend configuration.
+
+---
+
+## Testing
+
+Run the backend automated tests:
 
 ```bash
 pytest -q
 ```
 
-## Security notes
+---
 
-- `.env` files, local databases, virtual environments, build outputs, caches, and credentials are excluded by `.gitignore`.
-- Use a unique, high-entropy `JWT_SECRET_KEY` outside development.
-- Review CORS, authentication, authorization, data isolation, rate limits, logging, and database backup policies before public production deployment.
+## Deployment
+
+The project uses the following deployment setup:
+
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Railway |
+| AI Inference | NVIDIA Nemotron API |
+| Source Code | GitHub |
+
+**Live Application:**  
+https://agentic-study-buddy-frontend.vercel.app
+
+Deployment and third-party service availability depend on their respective configurations and service status.
+
+---
+
+## Engineering Challenges and Learnings
+
+Building Agentic Study Buddy involved working across multiple layers of an AI application:
+
+- Integrating NVIDIA Nemotron through the NVIDIA API.
+- Connecting NVIDIA NeMo Fabric with the agent execution workflow.
+- Building and integrating a FastAPI backend with a React frontend.
+- Implementing persistent memory functionality.
+- Working with application database initialization and persistence.
+- Debugging API connectivity and deployment issues.
+- Bringing learning workflows and analytics into one application.
+
+The project provided practical experience in agentic AI development, API integration, full-stack engineering, application deployment and debugging.
+
+---
+
+## Future Scope
+
+Potential areas for further development include:
+
+- More advanced personalized learning workflows.
+- Expanded memory retrieval and context management.
+- Additional learning analytics and progress insights.
+- More assessment types and learning tools.
+- Improved production monitoring, security and scalability.
+
+---
+
+## Security Notes
+
+Before deploying your own instance publicly:
+
+- Use strong, unique secrets.
+- Configure CORS for trusted origins.
+- Review authentication and authorization.
+- Apply appropriate API rate limits and usage controls.
+- Protect user data and isolate user-specific records.
+- Configure database backups and monitoring.
+- Publish appropriate Privacy Policy and Terms of Service.
+
+---
+
+## Author
+
+**Kalagara Purna Venkata Sekhar**
+
+Computer Science & Engineering | AI & Full-Stack Development
+
+- GitHub: https://github.com/KalagaraSekhar
+- LinkedIn: www.linkedin.com/in/purna-venkata-sekhar-kalagara-099885348
+
+---
 
 ## License
 
-No license has been added yet. Unless a license is added, normal copyright restrictions apply to reuse and redistribution.
+No license has been added to this repository yet. Unless a license is added, normal copyright restrictions apply to reuse and redistribution.
+
+---
+
+**Agentic Study Buddy — Building a more personalized learning experience with Agentic AI.**
