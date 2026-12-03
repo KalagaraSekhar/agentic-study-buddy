@@ -27,25 +27,25 @@ https://github.com/KalagaraSekhar/agentic-study-buddy
 
 An AI-powered conversational assistant that helps users explore concepts, ask questions and receive learning support.
 
-![AI Chat](Neon AI Chat Assistant Card.png)
+![AI Chat](pic1.png)
 
 ### 2. Persistent Memory — Context-Aware Learning
 
 A persistent memory subsystem designed to retain relevant user context, preferences, study history and past conversations, allowing the assistant to use previously stored information.
 
-![Persistent Memory](Persistent Memory Dashboard.png)
+![Persistent Memory](pic2.png)
 
 ### 3. Intelligent Quizzes — Practice and Improve
 
 A quiz experience supporting topic-based practice, difficulty selection, question generation and evaluation to help learners test their understanding.
 
-![Quizzes](Neon Green Quiz Dashboard.png)
+![Quizzes](pic3.png)
 
 ### 4. Learning Analytics — Track Your Progress
 
 A performance dashboard that helps learners review their learning activity and understand their progress through visual insights.
 
-![Learning Analytics](Real-Time Learning Insights Dashboard.png)
+![Learning Analytics](pic4.png)
 
 ---
 
@@ -53,7 +53,7 @@ A performance dashboard that helps learners review their learning activity and u
 
 The application follows a frontend-to-backend architecture with an agent orchestration layer connected to the NVIDIA Nemotron API.
 
-![Agentic Study Buddy System Architecture](Agentic Study Buddy Architecture.png)
+![Agentic Study Buddy System Architecture](pic5.png)
 
 ### High-Level Request Flow
 
