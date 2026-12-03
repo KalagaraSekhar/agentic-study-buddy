@@ -18,6 +18,11 @@ async def lifespan(app: FastAPI):
     )
 
     initialize_conversation_database()
+
+    from study_buddy.memory import initialize_memory_database
+
+    initialize_memory_database()
+
     from study_buddy.settings import initialize_settings_database
 
     initialize_settings_database()
